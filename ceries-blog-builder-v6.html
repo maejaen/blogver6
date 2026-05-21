@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ceries Blog Builder v6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+/* ── RESET ─────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --orange:#E8622A; --orange-h:#d4561f;
+  --orange-light:#FDF1EB; --orange-border:#f0c4aa;
+  --purple:#7B5CF0; --purple-light:#F0EEF9; --purple-border:#c5b8f8;
+  --ink:#111111; --muted:#777; --border:rgba(0,0,0,0.09);
+  --bg:#F7F5F2; --white:#ffffff; --card:#F2F0EC; --card2:#ECEAE6;
+  --radius:10px; --font:'Inter',system-ui,sans-serif;
+  --sidebar-w:480px; --topbar-h:58px;
+}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);min-height:100vh;font-size:14px;}
+
+/* ── TOPBAR ──────────────────────────────────── */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:300;height:var(--topbar-h);background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:10px;}
+.topbar-left{display:flex;align-items:center;gap:10px;}
+.logo{font-size:14.5px;font-weight:800;color:var(--ink);letter-spacing:-0.02em;}
+.logo em{color:var(--orange);font-style:normal;}
+.vbadge{font-size:9.5px;font-weight:700;background:var(--orange-light);color:var(--orange);padding:2px 8px;border-radius:20px;letter-spacing:.05em;}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+.btn{display:inline-flex;align-items:center;gap:5px;font-family:var(--font);font-size:12px;font-weight:600;border-radius:8px;padding:7px 14px;cursor:pointer;border:1.5px solid transparent;transition:all .15s;white-space:nowrap;}
+.btn-ghost{background:transparent;border-color:var(--border);color:#666;}
+.btn-ghost:hover{background:var(--bg);color:var(--ink);}
+.btn-orange{background:var(--orange);color:#fff;border-color:var(--orange);}
+.btn-orange:hover{background:var(--orange-h);}
+.btn-purple{background:var(--purple);color:#fff;border-color:var(--purple);}
+.btn-purple:hover{background:#6a4fe0;}
+.btn-ink{background:var(--ink);color:#fff;border-color:var(--ink);}
+.btn-ink:hover{background:#333;}
+.btn-sm{font-size:11px;padding:5px 11px;border-radius:6px;}
+.btn-add{background:transparent;border:1.5px dashed var(--border);color:var(--muted);width:100%;justify-content:center;padding:9px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);transition:all .15s;display:flex;align-items:center;gap:5px;}
+.btn-add:hover{border-color:var(--orange);color:var(--orange);background:var(--orange-light);}
+
+/* ── LAYOUT ──────────────────────────────────── */
+.layout{display:grid;grid-template-columns:var(--sidebar-w) 1fr;min-height:calc(100vh - var(--topbar-h));margin-top:var(--topbar-h);}
+
+/* ── FORM PANEL ──────────────────────────────── */
+.form-panel{background:#fff;border-right:1px solid var(--border);height:calc(100vh - var(--topbar-h));overflow-y:auto;position:sticky;top:var(--topbar-h);}
+.form-inner{padding:18px;}
+.autofill-banner{background:linear-gradient(135deg,#FDF1EB,#F0EEF9);border:1.5px solid var(--orange-border);border-radius:var(--radius);padding:13px 15px;margin-bottom:18px;display:flex;align-items:center;gap:11px;}
+.autofill-icon{font-size:20px;flex-shrink:0;}
+.autofill-text{flex:1;}
+.autofill-text strong{font-size:12px;font-weight:700;color:var(--ink);display:block;margin-bottom:1px;}
+.autofill-text span{font-size:11px;color:var(--muted);}
+.sb{margin-bottom:9px;border-radius:var(--radius);overflow:hidden;border:1.5px solid var(--border);}
+.sb.hi{border-color:var(--orange-border);}
+.sh{display:flex;align-items:center;gap:8px;padding:10px 13px;background:var(--card);cursor:pointer;user-select:none;transition:background .12s;}
+.sh:hover{background:var(--bg);}
+.sn{width:20px;height:20px;border-radius:5px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sn.purple{background:var(--purple);}
+.sn.gray{background:#aaa;}
+.sn.teal{background:#0e7490;}
+.sn.green{background:#15803d;}
+.sl{flex:1;font-size:12px;font-weight:600;color:var(--ink);}
+.sa{display:flex;align-items:center;gap:5px;}
+.sd{background:none;border:none;cursor:pointer;color:#ccc;font-size:13px;padding:2px 4px;border-radius:4px;transition:color .12s;line-height:1;}
+.sd:hover{color:#e05555;}
+.sc{font-size:9px;color:var(--muted);transition:transform .2s;flex-shrink:0;}
+.sc.open{transform:rotate(180deg);}
+.sbody{padding:13px;display:none;border-top:1px solid var(--border);}
+.sbody.open{display:block;}
+.field{margin-bottom:11px;}
+.field:last-child{margin-bottom:0;}
+.field>label{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:#666;margin-bottom:4px;letter-spacing:.03em;text-transform:uppercase;}
+.field>label .opt{font-weight:400;color:#bbb;text-transform:none;font-size:10px;letter-spacing:0;}
+input[type="text"],input[type="url"],textarea{width:100%;font-family:var(--font);font-size:12px;color:var(--ink);background:var(--bg);border:1.5px solid var(--border);border-radius:7px;padding:7px 10px;outline:none;transition:border-color .15s,box-shadow .15s;resize:vertical;}
+input[type="text"]:focus,input[type="url"]:focus,textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,98,42,.1);}
+textarea{min-height:75px;line-height:1.5;}
+textarea.tall{min-height:105px;}
+input[type="range"]{width:100%;accent-color:var(--orange);cursor:pointer;margin-top:4px;}
+.range-row{display:flex;align-items:center;gap:8px;}
+.range-val{font-size:11px;font-weight:600;color:var(--orange);min-width:34px;text-align:right;}
+.opt-box{background:var(--bg);border:1.5px dashed var(--border);border-radius:8px;padding:10px;margin-top:5px;}
+.opt-box.tip-box{border-color:var(--orange-border);background:var(--orange-light);}
+.opt-box.quote-box{border-color:var(--purple-border);background:var(--purple-light);}
+.obl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:4px;}
+.obl-l{display:flex;align-items:center;gap:4px;}
+.opt-box.tip-box .obl{color:var(--orange);}
+.opt-box.quote-box .obl{color:var(--purple);}
+.opt-box textarea{background:#fff;min-height:55px;}
+.opt-box.tip-box textarea{border-color:var(--orange-border);}
+.opt-box.tip-box textarea:focus{border-color:var(--orange);}
+.opt-box.quote-box textarea{border-color:var(--purple-border);}
+.opt-box.quote-box textarea:focus{border-color:var(--purple);}
+.tq-area{margin-top:7px;}
+.uw{border:1.5px dashed var(--border);border-radius:8px;text-align:center;padding:12px;cursor:pointer;position:relative;overflow:hidden;background:var(--bg);transition:all .15s;}
+.uw:hover{border-color:var(--orange);background:var(--orange-light);}
+.uw.filled{border-style:solid;border-color:var(--orange);padding:5px;}
+.uw input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.uw-ph p{font-size:11px;color:var(--muted);margin-top:3px;}
+.uth{width:100%;max-height:90px;object-fit:cover;border-radius:5px;display:none;}
+.uw.filled .uth{display:block;}
+.uw.filled .uw-ph{display:none;}
+.ucl{position:absolute;top:5px;right:5px;background:rgba(0,0,0,0.5);color:#fff;border:none;border-radius:4px;font-size:10px;padding:2px 6px;cursor:pointer;z-index:2;display:none;}
+.uw.filled .ucl{display:block;}
+.img-note{font-size:10px;color:var(--muted);margin-top:5px;font-style:italic;}
+.fp-entry{background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:11px;margin-bottom:7px;}
+.fp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.fp-field{margin-bottom:7px;}
+.fp-field label{font-size:9.5px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px;display:block;}
+.fp-field input{font-size:11.5px;padding:6px 9px;}
+.section-note{font-size:10px;color:var(--muted);padding:8px 0 4px;font-style:italic;}
+
+/* ── PREVIEW PANEL ─────────────────────────── */
+.preview-panel{display:flex;overflow:hidden;background:#E8E5E0;}
+.toc-sidebar{width:148px;flex-shrink:0;height:calc(100vh - var(--topbar-h));overflow-y:auto;background:#EDEBE7;border-right:1px solid #D8D5D0;padding:20px 0;}
+.toc-header{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#aaa;padding:0 13px;margin-bottom:10px;}
+.toc-item{display:block;padding:6px 13px;font-size:10.5px;font-weight:500;color:#888;cursor:pointer;background:none;border:none;width:100%;text-align:left;font-family:var(--font);border-left:2px solid transparent;transition:all .13s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.toc-item:hover{color:var(--orange);background:rgba(232,98,42,.06);border-left-color:rgba(232,98,42,.4);}
+.toc-item.toc-fixed{font-size:9.5px;color:#bbb;}
+.toc-divider{height:1px;background:#D0CCC6;margin:7px 13px;}
+.preview-center{flex:1;overflow-y:auto;padding:22px 18px;min-width:0;height:calc(100vh - var(--topbar-h));}
+.preview-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+.preview-top-label{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#aaa;}
+
+/* ── POST CARD (white blog) ────────────────── */
+.post-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 40px rgba(0,0,0,0.10);max-width:1100px;margin:0 auto;font-family:var(--font);color:var(--ink);}
+
+/* Blog nav */
+.blog-nav{display:flex;align-items:center;justify-content:space-between;padding:16px 44px;background:#fff;border-bottom:1px solid rgba(0,0,0,.07);}
+.blog-nav-logo svg{display:block;}
+.blog-nav-links{display:flex;gap:24px;list-style:none;}
+.blog-nav-links a{color:#666;text-decoration:none;font-size:13px;transition:color .12s;}
+.blog-nav-links a:hover{color:var(--ink);}
+.blog-nav-cta{border:1.5px solid rgba(0,0,0,.25);background:transparent;color:var(--ink);padding:8px 20px;border-radius:99px;font-size:12.5px;font-weight:500;cursor:pointer;font-family:var(--font);transition:all .12s;}
+.blog-nav-cta:hover{border-color:var(--orange);color:var(--orange);}
+
+/* Hero */
+.pc-hero{padding:52px 44px 40px;position:relative;overflow:hidden;background:#fff;}
+.pc-hero::before{content:'';position:absolute;top:-100px;right:-60px;width:520px;height:420px;background:radial-gradient(ellipse,rgba(232,98,42,.15) 0%,transparent 65%);pointer-events:none;}
+.hero-meta{font-size:12.5px;color:#888;margin-bottom:18px;position:relative;z-index:1;}
+.pc-h1{font-size:clamp(32px,4.5vw,58px);font-weight:900;line-height:1.1;letter-spacing:-0.03em;color:var(--ink);margin-bottom:26px;position:relative;z-index:1;}
+.pc-h1 .em{color:var(--orange);font-style:normal;}
+.pc-empty{color:#ccc;font-style:italic;font-weight:400;}
+.pc-hero-img-box{position:relative;}
+.pc-hero-img-box:hover .img-pos-btn{opacity:1;}
+.pc-hero-img{display:block;border-radius:16px;}
+.pc-hero-img-placeholder{border-radius:16px;background:linear-gradient(135deg,#f5f4f2,#ece9e4);border:1.5px dashed #ccc;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ccc;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;gap:6px;height:220px;}
+.pc-hero-img-placeholder .ph-hint{font-size:10px;font-weight:400;letter-spacing:.02em;text-transform:none;color:#d0ccc8;}
+
+/* Image overlay btn */
+.img-pos-btn{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);color:#fff;border:none;border-radius:6px;font-size:10px;font-weight:700;padding:5px 12px;cursor:pointer;font-family:var(--font);opacity:0;transition:opacity .15s;z-index:5;white-space:nowrap;}
+.img-pos-btn:hover{background:var(--orange);opacity:1!important;}
+.img-resize-badge{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:5px;font-size:10px;font-weight:600;padding:3px 9px;pointer-events:none;opacity:0;transition:opacity .15s;}
+.pc-hero-img-box:hover .img-resize-badge{opacity:1;}
+
+/* Hero image margin */
+.hero-img-wrap{margin:0 0 0 0;}
+
+/* Body layout */
+.body-wrap{display:grid;grid-template-columns:1fr 300px;gap:0;align-items:start;}
+.blog-main{padding:40px 44px 32px;min-width:0;}
+.blog-aside{padding:36px 20px;border-left:1px solid rgba(0,0,0,.07);position:sticky;top:0;background:#fff;}
+
+/* Intro */
+.intro-p{font-size:15px;line-height:1.85;color:var(--ink);text-align:justify;margin-bottom:26px;padding-bottom:26px;border-bottom:1px solid rgba(0,0,0,.08);}
+
+/* Section head */
+.section-subhead{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:800;margin-bottom:14px;letter-spacing:-0.01em;}
+.diamond{width:18px;height:18px;background:var(--orange);border-radius:3px;transform:rotate(45deg);flex-shrink:0;}
+
+/* Body blocks */
+.pc-block{background:var(--card);border-radius:14px;padding:22px 26px;margin-bottom:12px;font-size:14px;line-height:1.85;text-align:justify;color:var(--ink);}
+.pc-block p{margin-bottom:12px;}
+.pc-block p:last-child{margin-bottom:0;}
+.pc-section-img-box{position:relative;margin:12px 0;}
+.pc-section-img-box:hover .img-pos-btn{opacity:1;}
+.pc-section-img-box:hover .img-resize-badge{opacity:1;}
+.pc-section-img{display:block;border-radius:12px;}
+.pc-section-img-placeholder{border-radius:12px;background:var(--card2);border:1.5px dashed #ccc;height:130px;display:flex;align-items:center;justify-content:center;color:#bbb;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;}
+
+/* Quick tip */
+.pc-tip{background:var(--orange-light);border-radius:14px;padding:20px 24px;margin-bottom:12px;}
+.tip-label{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-bottom:8px;}
+.pc-tip p{font-size:14px;line-height:1.8;color:#5a2c0f;}
+
+/* Pull quote */
+.pc-quote{background:var(--card);border-radius:14px;border:2px solid var(--purple);padding:20px 24px;margin-bottom:12px;font-size:14px;line-height:1.85;text-align:justify;color:var(--ink);}
+
+/* Divider */
+.pc-divider{border:none;border-top:1px solid rgba(0,0,0,.08);margin:28px 0;}
+
+/* Author */
+.author-row{display:flex;align-items:center;gap:14px;margin:24px 0;}
+.author-hex{width:52px;height:52px;background:#7A2E10;clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--orange);flex-shrink:0;}
+.author-info p{font-size:14px;font-weight:600;}
+.author-info span{font-size:12px;color:var(--muted);}
+
+/* Read more */
+.rm-box{background:var(--card);border-radius:14px;padding:24px;margin-bottom:28px;}
+.rm-title{font-size:20px;font-weight:800;margin-bottom:16px;padding-bottom:4px;display:inline-block;border-bottom:2px solid var(--purple);}
+.rm-list{list-style:disc;padding-left:18px;display:flex;flex-direction:column;gap:9px;}
+.rm-list li a{color:var(--ink);text-decoration:underline;font-size:13.5px;text-underline-offset:3px;text-decoration-color:rgba(0,0,0,.2);}
+.rm-list li a:hover{color:var(--orange);}
+
+/* Wrapping up / closing */
+.pc-closing-wrap{}
+
+/* SIDEBAR */
+.aside-label{font-size:17px;font-weight:800;color:var(--orange);margin-bottom:14px;}
+.aside-section{margin-bottom:26px;}
+.sc-card{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;cursor:pointer;text-decoration:none;color:inherit;}
+.sc-card:hover .sc-title{color:var(--orange);}
+.sc-thumb{width:74px;height:62px;flex-shrink:0;background:var(--card2);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:8.5px;color:#bbb;letter-spacing:.06em;text-transform:uppercase;text-align:center;overflow:hidden;}
+.sc-date{font-size:10.5px;color:var(--muted);margin-bottom:3px;}
+.sc-title{font-size:12.5px;font-weight:700;line-height:1.35;transition:color .12s;}
+.share-box{background:var(--card);border-radius:14px;padding:20px;}
+.share-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);margin-bottom:13px;padding-bottom:10px;border-bottom:1px solid rgba(0,0,0,.08);}
+.share-btn{display:flex;align-items:center;gap:11px;width:100%;padding:10px 14px;background:#fff;border:1.5px solid rgba(0,0,0,.10);border-radius:9px;color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);margin-bottom:7px;text-decoration:none;transition:border-color .12s;}
+.share-btn:hover{border-color:var(--orange);color:var(--orange);}
+.share-btn:last-child{margin-bottom:0;}
+
+/* CTA Section */
+.cta-section{padding:0 44px 44px;max-width:100%;}
+.cta-card{background:var(--ink);border-radius:20px;padding:44px;position:relative;overflow:hidden;margin-bottom:44px;color:#fff;}
+.cta-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 0%,rgba(232,98,42,.40) 0%,transparent 60%);pointer-events:none;}
+.cta-eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-bottom:10px;position:relative;z-index:1;}
+.cta-headline{font-size:clamp(20px,3vw,32px);font-weight:900;letter-spacing:-.02em;margin-bottom:10px;position:relative;z-index:1;}
+.cta-body{font-size:13.5px;color:rgba(255,255,255,.65);font-weight:300;line-height:1.8;margin-bottom:24px;max-width:480px;position:relative;z-index:1;}
+.cta-btns{display:flex;gap:10px;position:relative;z-index:1;}
+.cta-btn1{background:var(--orange);color:#fff;border:none;padding:12px 26px;border-radius:99px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;font-family:var(--font);text-decoration:none;display:inline-block;}
+.cta-btn1:hover{background:var(--orange-h);}
+.cta-btn2{background:rgba(255,255,255,.08);color:#fff;border:none;padding:12px 26px;border-radius:99px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;font-family:var(--font);text-decoration:none;display:inline-block;}
+.cta-btn2:hover{background:rgba(255,255,255,.15);}
+
+/* More from blog */
+.more-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px;}
+.more-head h3{font-size:17px;font-weight:800;}
+.more-head a{font-size:13.5px;color:var(--orange);font-weight:700;text-decoration:none;}
+.blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.blog-card{background:var(--card);border-radius:14px;overflow:hidden;cursor:pointer;text-decoration:none;color:inherit;display:block;}
+.blog-card:hover .bc-title{color:var(--orange);}
+.bc-img{height:150px;background:linear-gradient(180deg,var(--card2) 0%,var(--card) 100%);overflow:hidden;}
+.bc-body{padding:14px 16px 18px;}
+.bc-tag{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);margin-bottom:5px;}
+.bc-title{font-size:13.5px;font-weight:800;line-height:1.35;margin-bottom:4px;transition:color .12s;}
+.bc-excerpt{font-size:12px;color:var(--muted);font-weight:300;}
+
+/* Newsletter */
+.newsletter{padding:64px 44px;text-align:center;border-top:1px solid rgba(0,0,0,.08);}
+.newsletter h2{font-size:clamp(22px,3vw,36px);font-weight:900;letter-spacing:-.02em;margin-bottom:8px;}
+.newsletter p{font-size:13.5px;color:var(--muted);margin-bottom:28px;}
+.email-row{display:flex;align-items:center;max-width:600px;margin:0 auto;background:var(--card);border-radius:99px;padding:5px 5px 5px 22px;border:1.5px solid var(--border);}
+.email-row-input{flex:1;background:transparent;border:none;outline:none;color:var(--ink);font-size:13.5px;font-family:var(--font);}
+.btn-subscribe{background:var(--orange);color:#fff;border:none;padding:11px 26px;border-radius:99px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:var(--font);transition:background .12s;}
+.btn-subscribe:hover{background:var(--orange-h);}
+
+/* TQ drag */
+.tq-container{margin-top:8px;}
+.tq-item{display:flex;align-items:flex-start;gap:5px;border-radius:8px;transition:opacity .15s;}
+.tq-item>.tq-handle{flex-shrink:0;width:15px;color:#ccc;font-size:13px;cursor:grab;margin-top:5px;user-select:none;transition:color .12s;}
+.tq-item:hover>.tq-handle{color:var(--orange);}
+.tq-item>.tq-handle:active{cursor:grabbing;}
+.tq-item.tq-dragging{opacity:.3;}
+.tq-item>*{flex:1;min-width:0;}
+.tq-item>.tq-handle{flex:none;}
+.tq-dz{height:4px;border-radius:4px;margin:2px 0;transition:all .15s;}
+.tq-dz.dzv{height:20px;border:2px dashed rgba(232,98,42,.25);background:rgba(232,98,42,.03);border-radius:6px;display:flex;align-items:center;justify-content:center;}
+.tq-dz.dzv::after{content:'Drop here';font-size:8.5px;color:rgba(232,98,42,.5);font-weight:700;font-family:var(--font);text-transform:uppercase;letter-spacing:.1em;}
+.tq-dz.dzh{background:rgba(232,98,42,.1);border-color:var(--orange);}
+
+/* Scrollbars */
+.form-panel::-webkit-scrollbar,.preview-center::-webkit-scrollbar,.toc-sidebar::-webkit-scrollbar{width:5px;}
+.form-panel::-webkit-scrollbar-track,.preview-center::-webkit-scrollbar-track,.toc-sidebar::-webkit-scrollbar-track{background:transparent;}
+.form-panel::-webkit-scrollbar-thumb,.preview-center::-webkit-scrollbar-thumb,.toc-sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;font-family:var(--font);font-size:13px;font-weight:500;padding:10px 20px;border-radius:30px;z-index:999;box-shadow:0 8px 32px rgba(0,0,0,.2);white-space:nowrap;transition:transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* Responsive */
+@media(max-width:1200px){:root{--sidebar-w:380px;}.toc-sidebar{width:120px;}}
+@media(max-width:900px){.layout{grid-template-columns:1fr;}.form-panel{position:static;height:auto;overflow-y:visible;}.toc-sidebar{display:none;}.preview-center{height:auto;padding:12px;}.body-wrap{grid-template-columns:1fr;}.blog-aside{display:none;}.blog-grid{grid-template-columns:1fr 1fr;}.pc-hero,.blog-main,.cta-section,.newsletter{padding-left:20px;padding-right:20px;}.blog-nav{padding:14px 20px;}}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">Ceries <em>Blog</em> Builder</div>
+    <div class="vbadge">v6.0</div>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-ghost" onclick="clearAll()">✕ Clear</button>
+    <button class="btn btn-purple" onclick="autofill()">⚡ Auto-fill</button>
+    <button class="btn btn-orange" onclick="downloadPost()">⬇ Download</button>
+  </div>
+</div>
+
+<div class="layout">
+
+<!-- ═══ FORM PANEL ══════════════════════════════════════════ -->
+<div class="form-panel"><div class="form-inner">
+
+  <div class="autofill-banner">
+    <div class="autofill-icon">⚡</div>
+    <div class="autofill-text">
+      <strong>One-click auto-fill</strong>
+      <span>Loads Blog 1 sample content into all fields.</span>
+    </div>
+    <button class="btn btn-purple btn-sm" onclick="autofill()">Fill</button>
+  </div>
+
+  <!-- HERO -->
+  <div class="sb hi" id="block-hero">
+    <div class="sh" onclick="tog('body-hero','chev-hero')">
+      <div class="sn">H</div><span class="sl">Hero</span>
+      <div class="sa"><span class="sc open" id="chev-hero">▼</span></div>
+    </div>
+    <div class="sbody open" id="body-hero">
+      <div class="field"><label>Post Title</label><input type="text" id="postTitle" placeholder="Enter post title…" oninput="update()"></div>
+      <div class="field"><label>Title Emphasis <span class="opt">— shown in orange</span></label><input type="text" id="titleEmphasis" placeholder="Phrase to highlight…" oninput="update()"></div>
+      <div class="field"><label>Author Name</label><input type="text" id="authorName" placeholder="e.g. The Ceries Team" oninput="update()"></div>
+      <div class="field"><label>Publish Date</label><input type="text" id="publishDate" placeholder="e.g. April 2026" oninput="update()"></div>
+      <div class="field">
+        <label>Featured Image <span class="opt">— optional</span></label>
+        <div class="uw" id="wrap-heroImg">
+          <input type="file" accept="image/*" onchange="handleImg(this,'prev-heroImg','wrap-heroImg','hero-img')">
+          <button class="ucl" onclick="clearImg(event,'prev-heroImg','wrap-heroImg','hero-img')">✕</button>
+          <div class="uw-ph"><div style="font-size:18px">🖼</div><p>Click or drag &amp; drop</p></div>
+          <img id="prev-heroImg" class="uth" src="" alt="">
+        </div>
+        <div class="img-note">🔁 Hover image in preview to move above/below title</div>
+        <div class="field" style="margin-top:8px;">
+          <label>Image Width <span class="opt">— drag to resize</span></label>
+          <div class="range-row">
+            <input type="range" id="hero-img-size" min="30" max="100" value="100" oninput="update();document.getElementById('hero-img-size-val').textContent=this.value+'%'">
+            <span class="range-val" id="hero-img-size-val">100%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="sb hi" id="block-intro">
+    <div class="sh" onclick="tog('body-intro','chev-intro')">
+      <div class="sn">I</div><span class="sl">Intro / Opening</span>
+      <div class="sa"><span class="sc open" id="chev-intro">▼</span></div>
+    </div>
+    <div class="sbody open" id="body-intro">
+      <div class="field"><label>Opening Paragraph</label><textarea id="opening" class="tall" placeholder="Hook the reader — 60–100 words…" oninput="update()"></textarea></div>
+    </div>
+  </div>
+
+  <!-- DYNAMIC SECTIONS -->
+  <div id="sections-container"></div>
+  <button class="btn-add" onclick="addSection()" style="margin-bottom:9px">+ Add section</button>
+
+  <!-- WRAPPING UP -->
+  <div class="sb" id="block-closing">
+    <div class="sh" onclick="tog('body-closing','chev-closing')">
+      <div class="sn purple">W</div><span class="sl">Wrapping Up / Closing</span>
+      <div class="sa"><span class="sc open" id="chev-closing">▼</span></div>
+    </div>
+    <div class="sbody open" id="body-closing">
+      <div class="field"><label>Subheading <span class="opt">— optional</span></label><input type="text" id="closingSubheading" placeholder="e.g. Wrapping Up" oninput="update()"></div>
+      <div class="field"><label>Closing Text</label><textarea id="closing" class="tall" placeholder="Summarize the key takeaway in 2–3 sentences…" oninput="update()"></textarea></div>
+      <div class="field">
+        <label>Closing Image <span class="opt">— optional</span></label>
+        <div class="uw" id="wrap-closingImg">
+          <input type="file" accept="image/*" onchange="handleImg(this,'prev-closingImg','wrap-closingImg','closing-img')">
+          <button class="ucl" onclick="clearImg(event,'prev-closingImg','wrap-closingImg','closing-img')">✕</button>
+          <div class="uw-ph"><div style="font-size:16px">🖼</div><p>Click or drag &amp; drop</p></div>
+          <img id="prev-closingImg" class="uth" src="" alt="">
+        </div>
+        <div class="field" style="margin-top:7px;">
+          <label>Image Width</label>
+          <div class="range-row">
+            <input type="range" id="closing-img-size" min="30" max="100" value="100" oninput="update();document.getElementById('closing-img-size-val').textContent=this.value+'%'">
+            <span class="range-val" id="closing-img-size-val">100%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA — fully editable -->
+  <div class="sb" id="block-cta">
+    <div class="sh" onclick="tog('body-cta','chev-cta')">
+      <div class="sn purple">C</div><span class="sl">CTA Section</span>
+      <div class="sa"><span class="sc open" id="chev-cta">▼</span></div>
+    </div>
+    <div class="sbody open" id="body-cta">
+      <div class="field"><label>Eyebrow Text</label><input type="text" id="ctaEyebrow" placeholder="e.g. Ready to scale your fulfillment?" oninput="update()"></div>
+      <div class="field"><label>Headline</label><input type="text" id="ctaHeadline" placeholder="e.g. Let Ceries Handle the Heavy Lifting." oninput="update()"></div>
+      <div class="field"><label>Body Copy</label><textarea id="ctaBody" placeholder="Write 1–2 sentences…" oninput="update()"></textarea></div>
+      <div class="field"><label>Button 1 Text</label><input type="text" id="ctaBtn1Text" placeholder="Get Started" oninput="update()"></div>
+      <div class="field"><label>Button 1 URL</label><input type="url" id="ctaBtn1URL" placeholder="https://ceries.com/get-started" oninput="update()"></div>
+      <div class="field"><label>Button 2 Text</label><input type="text" id="ctaBtn2Text" placeholder="Request Demo" oninput="update()"></div>
+      <div class="field"><label>Button 2 URL</label><input type="url" id="ctaBtn2URL" placeholder="https://ceries.com/demo" oninput="update()"></div>
+      <div class="field"><label>View All Posts URL <span class="opt">— "More from blog" link</span></label><input type="url" id="viewAllURL" placeholder="https://ceries.com/blog" oninput="update()"></div>
+    </div>
+  </div>
+
+  <!-- READ MORE LINKS -->
+  <div class="sb" id="block-readmore">
+    <div class="sh" onclick="tog('body-readmore','chev-readmore')">
+      <div class="sn gray">R</div><span class="sl">Read More Links</span>
+      <div class="sa"><span class="sc open" id="chev-readmore">▼</span></div>
+    </div>
+    <div class="sbody open" id="body-readmore">
+      <p class="section-note">These appear in the "Read More" box after the article.</p>
+      <div class="field"><label>Link 1 Title</label><input type="text" id="link1" placeholder="Article title…" oninput="update()"></div>
+      <div class="field"><label>Link 1 URL</label><input type="url" id="link1url" placeholder="https://…" oninput="update()"></div>
+      <div class="field"><label>Link 2 Title</label><input type="text" id="link2" placeholder="Article title…" oninput="update()"></div>
+      <div class="field"><label>Link 2 URL</label><input type="url" id="link2url" placeholder="https://…" oninput="update()"></div>
+      <div class="field"><label>Link 3 Title</label><input type="text" id="link3" placeholder="Article title…" oninput="update()"></div>
+      <div class="field"><label>Link 3 URL</label><input type="url" id="link3url" placeholder="https://…" oninput="update()"></div>
+      <div class="field"><label>Link 4 <span class="opt">— optional</span></label><input type="text" id="link4" placeholder="Article title…" oninput="update()"></div>
+      <div class="field"><label>Link 4 URL</label><input type="url" id="link4url" placeholder="https://…" oninput="update()"></div>
+      <div class="field"><label>Link 5 <span class="opt">— optional</span></label><input type="text" id="link5" placeholder="Article title…" oninput="update()"></div>
+      <div class="field"><label>Link 5 URL</label><input type="url" id="link5url" placeholder="https://…" oninput="update()"></div>
+    </div>
+  </div>
+
+  <!-- FEATURED SIDEBAR -->
+  <div class="sb" id="block-featured">
+    <div class="sh" onclick="tog('body-featured','chev-featured')">
+      <div class="sn teal">F</div><span class="sl">Sidebar: Featured Posts</span>
+      <div class="sa"><span class="sc open" id="chev-featured">▼</span></div>
+    </div>
+    <div class="sbody open" id="body-featured">
+      <p class="section-note">Appears in the "Featured" sidebar column. Click title → opens link.</p>
+      <div id="feat-container"></div>
+      <button class="btn-add" onclick="addFeat()" style="margin-top:7px">+ Add featured post</button>
+    </div>
+  </div>
+
+  <!-- LATEST SIDEBAR -->
+  <div class="sb" id="block-latest">
+    <div class="sh" onclick="tog('body-latest','chev-latest')">
+      <div class="sn teal">L</div><span class="sl">Sidebar: Latest Posts</span>
+      <div class="sa"><span class="sc open" id="chev-latest">▼</span></div>
+    </div>
+    <div class="sbody open" id="body-latest">
+      <p class="section-note">Appears in the "Latest" sidebar column. Click title → opens link.</p>
+      <div id="latest-container"></div>
+      <button class="btn-add" onclick="addLatest()" style="margin-top:7px">+ Add latest post</button>
+    </div>
+  </div>
+
+  <!-- SHARE LINKS -->
+  <div class="sb" id="block-share">
+    <div class="sh" onclick="tog('body-share','chev-share')">
+      <div class="sn green">S</div><span class="sl">Share This Post Links</span>
+      <div class="sa"><span class="sc open" id="chev-share">▼</span></div>
+    </div>
+    <div class="sbody open" id="body-share">
+      <p class="section-note">Paste the full share URLs. Readers click to open.</p>
+      <div class="field"><label>Facebook Share URL</label><input type="url" id="shareFB" placeholder="https://facebook.com/sharer/…" oninput="update()"></div>
+      <div class="field"><label>LinkedIn Share URL</label><input type="url" id="shareLI" placeholder="https://linkedin.com/sharing/…" oninput="update()"></div>
+      <div class="field"><label>X / Twitter Share URL</label><input type="url" id="shareTW" placeholder="https://twitter.com/intent/…" oninput="update()"></div>
+      <div class="field"><label>Instagram URL</label><input type="url" id="shareIG" placeholder="https://instagram.com/ceries" oninput="update()"></div>
+    </div>
+  </div>
+
+  <!-- MORE FROM BLOG -->
+  <div class="sb" id="block-more">
+    <div class="sh" onclick="tog('body-more','chev-more')">
+      <div class="sn green">M</div><span class="sl">More from the Blog (3 cards)</span>
+      <div class="sa"><span class="sc open" id="chev-more">▼</span></div>
+    </div>
+    <div class="sbody open" id="body-more">
+      <p class="section-note">Bottom grid of 3 blog cards with links.</p>
+      <div id="more-cards-container"></div>
+    </div>
+  </div>
+
+</div></div><!-- /form-panel -->
+
+<!-- ═══ PREVIEW PANEL ═══════════════════════════════════════ -->
+<div class="preview-panel">
+
+  <!-- TOC -->
+  <div class="toc-sidebar" id="toc-sidebar">
+    <div class="toc-header">On this page</div>
+    <div id="toc-list"></div>
+  </div>
+
+  <!-- Preview Center -->
+  <div class="preview-center" id="preview-center">
+    <div class="preview-top">
+      <span class="preview-top-label">Live preview — updates as you type</span>
+      <button class="btn btn-ink btn-sm" onclick="downloadPost()">⬇ Download post</button>
+    </div>
+
+    <div class="post-card" id="post-card">
+
+      <!-- Nav -->
+      <nav class="blog-nav">
+        <div class="blog-nav-logo">
+          <svg width="30" height="30" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="16" width="19" height="19" rx="5" fill="#E8622A" transform="rotate(45 25.5 25.5)"/>
+            <rect x="45" y="16" width="19" height="19" rx="5" fill="#E8622A" transform="rotate(45 54.5 25.5)"/>
+            <rect x="16" y="45" width="19" height="19" rx="5" fill="#E8622A" transform="rotate(45 25.5 54.5)"/>
+            <rect x="45" y="45" width="19" height="19" rx="5" fill="#c45a30" transform="rotate(45 54.5 54.5)"/>
+          </svg>
+        </div>
+        <ul class="blog-nav-links">
+          <li><a href="#">Fulfillment</a></li>
+          <li><a href="#">Inventory</a></li>
+          <li><a href="#">Warehouse Management</a></li>
+          <li><a href="#">Logistics</a></li>
+        </ul>
+        <button class="blog-nav-cta">Request Demo</button>
+      </nav>
+
+      <!-- Hero -->
+      <div class="pc-hero" id="pc-hero"></div>
+
+      <!-- Hero image (outside hero, full width) -->
+      <div id="hero-img-outer" style="padding:0 44px;display:none;"></div>
+
+      <!-- Body -->
+      <div class="body-wrap">
+        <main class="blog-main">
+          <div class="intro-p" id="pc-opening"><span class="pc-empty">Opening paragraph…</span></div>
+          <div id="pc-sections"></div>
+          <div id="pc-closing-wrap"></div>
+          <hr class="pc-divider" id="pc-divider" style="display:none">
+          <div class="author-row" id="pc-author-row"></div>
+          <div id="pc-readmore"></div>
+        </main>
+        <aside class="blog-aside">
+          <div class="aside-section">
+            <div class="aside-label">Featured</div>
+            <div id="aside-featured"><span style="font-size:11px;color:#ccc;font-style:italic;">Add posts in Featured form →</span></div>
+          </div>
+          <div class="aside-section">
+            <div class="aside-label">Latest</div>
+            <div id="aside-latest"><span style="font-size:11px;color:#ccc;font-style:italic;">Add posts in Latest form →</span></div>
+          </div>
+          <div class="share-box">
+            <div class="share-title">Share This Post</div>
+            <div id="aside-share"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- CTA -->
+      <div class="cta-section">
+        <div id="pc-cta-card" style="display:none"></div>
+        <div id="pc-more-wrap"></div>
+      </div>
+
+      <!-- Newsletter -->
+      <div class="newsletter">
+        <h2>Keep up with the latest from Ceries</h2>
+        <p>Get email rounding up our latest articles with tips to improve your logistics.</p>
+        <div class="email-row">
+          <input class="email-row-input" type="email" placeholder="Enter your email address">
+          <button class="btn-subscribe">Subscribe</button>
+        </div>
+      </div>
+
+    </div><!-- /post-card -->
+  </div><!-- /preview-center -->
+</div><!-- /preview-panel -->
+</div><!-- /layout -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// BLOG 1 DATA
+// ═══════════════════════════════════════════════════════════
+var BLOG1 = {
+  postTitle:'Ceries OMS: How We Manage the Full Order Lifecycle',
+  titleEmphasis:'Full Order Lifecycle',
+  authorName:'The Ceries Team',
+  publishDate:'April 2026',
+  opening:'Most founders hand off fulfillment expecting to stop thinking about it. Then the emails start. Can you check on order #4821? Did that express shipment go out yesterday? Why is my inventory count off?\n\nFulfillment shouldn\'t work that way. And with the right system, it doesn\'t.\n\nHere\'s exactly how an order moves through Ceries — from the moment it\'s placed to the moment your customer gets a tracking number — and why every step is built the way it is.',
+  closingSubheading:'The Ceries Order Flow, End to End',
+  closing:'Every order in — from every channel. Verified, rate-shopped, labeled, tracked, and confirmed back to your storefront. Automatically.\n\nFulfillment should be the part of your business you don\'t have to manage. That\'s what Ceries is built for.',
+  ctaEyebrow:'Ready to scale your fulfillment?',
+  ctaHeadline:'Let Ceries Handle the Heavy Lifting.',
+  ctaBody:'Book a demo, request a quote, or learn how Ceries stores, picks, packs, and ships for growing brands.',
+  ctaBtn1Text:'Get Started',ctaBtn1URL:'https://ceries.com/get-started',
+  ctaBtn2Text:'Request Demo',ctaBtn2URL:'https://ceries.com/demo',
+  viewAllURL:'https://ceries.com/blog',
+  link1:'Pick, Pack, Ship: How the Ceries Fulfillment Process Works',link1url:'https://ceries.com/blog/pick-pack-ship',
+  link2:'What Is a 3PL and Why Growing Brands Are Switching to One',link2url:'https://ceries.com/blog/what-is-3pl',
+  link3:'5 Signs Your Brand Has Outgrown In-House Fulfillment',link3url:'https://ceries.com/blog/5-signs',
+  link4:'How to Choose the Right 3PL Partner for Your eCommerce Brand',link4url:'https://ceries.com/blog/choose-3pl',
+  link5:'',link5url:'',
+  shareFB:'https://facebook.com/sharer/sharer.php?u=https://ceries.com/blog/oms-order-lifecycle',
+  shareLI:'https://linkedin.com/sharing/share-offsite/?url=https://ceries.com/blog/oms-order-lifecycle',
+  shareTW:'https://twitter.com/intent/tweet?url=https://ceries.com/blog/oms-order-lifecycle',
+  shareIG:'https://instagram.com/ceries',
+  sections:[
+    {heading:'Orders In — From Every Channel You Sell On',body:'Your brand doesn\'t live on one platform. You\'re on Shopify. Maybe WhatNot. Maybe you\'re still taking wholesale orders via email. A fulfillment system that only sees one of those channels isn\'t really solving your problem.\n\nBut here\'s the bigger issue most brands don\'t talk about — the systems that do handle multiple channels are often painful to use. Most warehouse management tools are built for warehouse teams, not brand owners. They come loaded with menus, sub-menus, and a learning curve that assumes you have weeks to train on them.\n\nCeries was built differently. We designed it so that both your brand team and your warehouse team can actually use it — without a manual. Fewer buttons, less noise, and every order from every channel visible in one place the moment you log in.',tips:['Ceries pulls orders from Shopify, Email, and Wix automatically through native integrations. Wholesale and custom orders come in by bulk import or one at a time.'],quotes:[]},
+    {heading:'Built to Automate the Hard Parts',body:'Slow fulfillment isn\'t a logistics problem — it\'s a revenue problem. Customers who order before your cutoff expect same-day dispatch.\n\nInside Ceries, there are no workflow bottlenecks between "order received" and "label ready." The system does the routing. The warehouse team does what they\'re actually there to do: pick and pack.',tips:[],quotes:['Most platforms track orders. Ceries tracks what\'s actually in the box — and gives you the paperwork to prove it.']},
+    {heading:'Rate Shopping on Every Single Label',body:'Once an order is verified, Ceries pulls live rates from USPS, UPS, and FedEx and selects the best eligible option automatically. This runs on every shipment, not just the ones someone remembered to check.\n\nBrands on Ceries ship at volume-negotiated carrier rates — the kind of rates only high-volume shippers get access to.',tips:[],quotes:[]},
+    {heading:'Storefront Updated. Customer Notified. Done.',body:'The label prints, and Ceries handles the rest. Inventory is deducted. The fulfillment confirmation goes back to your storefront. Your customer gets their tracking notification — automatically, without anyone logging into a carrier portal or copying a tracking number into a separate system.',tips:[],quotes:[]},
+    {heading:'Pack Verification: Know What Left Your Warehouse',body:'Before any box is sealed, the packer scans every item against the order on a tablet or phone. Wrong SKU? Wrong quantity? Missing item? The system catches it before it ships. Every verification is logged with a timestamp.\n\nWhen a dispute escalates, Ceries can generate a full PDF pack report — item by item, by whom, at what time.',tips:[],quotes:[]},
+    {heading:'Returns Handled In the Same System',body:'Returns are part of the business. The question is whether your system is built for them or just tolerates them.\n\nCeries has a full return flow built in. Return labels generated. Tracking monitored. Condition photos captured and attached directly to the claim. Exchanges and reshipping run through the same flow.',tips:[],quotes:[]}
+  ]
+};
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+var imageStore={};
+var sectionCount=0,sectionOrder=[],sectionMeta={};
+var heroImgPos='after',closingImgPos='before';
+var featOrder=[],featCount=0;
+var latestOrder=[],latestCount=0;
+var dragState=null;
+
+// ═══════════════════════════════════════════════════════════
+// IMAGE STORE
+// ═══════════════════════════════════════════════════════════
+function imgSrc(k){return imageStore[k]||null;}
+function handleImg(input,thumbId,wrapId,storeKey){
+  var f=input.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(e){
+    var src=e.target.result;
+    imageStore[storeKey]=src;
+    var th=document.getElementById(thumbId),wr=document.getElementById(wrapId);
+    if(th)th.src=src;if(wr)wr.classList.add('filled');
+    update();
+  };r.readAsDataURL(f);
+}
+function clearImg(e,thumbId,wrapId,storeKey){
+  e.stopPropagation();delete imageStore[storeKey];
+  var th=document.getElementById(thumbId),wr=document.getElementById(wrapId);
+  if(th)th.src='';if(wr)wr.classList.remove('filled');update();
+}
+
+// ═══════════════════════════════════════════════════════════
+// SECTION ENGINE
+// ═══════════════════════════════════════════════════════════
+function addSection(data){
+  sectionCount++;var id=sectionCount;sectionOrder.push(id);data=data||{};
+  var iT=(data.tips&&data.tips.length)?data.tips.slice():[''];
+  var iQ=(data.quotes&&data.quotes.length)?data.quotes.slice():[''];
+  var iTQ=[];
+  iT.forEach(function(t,i){if(t&&t.trim())iTQ.push('tip-'+i);});
+  iQ.forEach(function(q,i){if(q&&q.trim())iTQ.push('quote-'+i);});
+  sectionMeta[id]={imgPos:'after',tips:iT,quotes:iQ,tqOrder:iTQ};
+  var n=sectionOrder.length;
+  var wrap=document.createElement('div');wrap.className='sb';wrap.id='block-s'+id;
+  var tH='',qH='';
+  iT.forEach(function(t,i){tH+=tipHTML(id,i,t||'');});
+  iQ.forEach(function(q,i){qH+=quoteHTML(id,i,q||'');});
+  wrap.innerHTML=
+    '<div class="sh" onclick="tog(\'body-s'+id+'\',\'chev-s'+id+'\')">' +
+      '<div class="sn">'+n+'</div><span class="sl">Section '+n+'</span>' +
+      '<div class="sa"><button class="sd" onclick="delSection(event,'+id+')">✕</button><span class="sc open" id="chev-s'+id+'">▼</span></div>' +
+    '</div>' +
+    '<div class="sbody open" id="body-s'+id+'">' +
+      '<div class="field"><label>Subheading</label><input type="text" id="s'+id+'-heading" placeholder="Insert subheading…" oninput="update()"></div>' +
+      '<div class="field"><label>Body Text</label><textarea id="s'+id+'-body" class="tall" placeholder="Write 150–250 words…" oninput="update()"></textarea></div>' +
+      '<div class="field"><label>Section Image <span class="opt">— optional</span></label>' +
+        '<div class="uw" id="wrap-s'+id+'-img">' +
+          '<input type="file" accept="image/*" onchange="handleImg(this,\'prev-s'+id+'-img\',\'wrap-s'+id+'-img\',\'sec-img-'+id+'\')">' +
+          '<button class="ucl" onclick="clearImg(event,\'prev-s'+id+'-img\',\'wrap-s'+id+'-img\',\'sec-img-'+id+'\')">✕</button>' +
+          '<div class="uw-ph"><div style="font-size:16px">🖼</div><p>Click or drag &amp; drop</p></div>' +
+          '<img id="prev-s'+id+'-img" class="uth" src="" alt="">' +
+        '</div>' +
+        '<div class="img-note">🔁 Hover image to toggle before/after body</div>' +
+        '<div class="field" style="margin-top:7px;">' +
+          '<label>Image Width</label>' +
+          '<div class="range-row">' +
+            '<input type="range" id="sec-img-size-'+id+'" min="30" max="100" value="100" oninput="update();document.getElementById(\'sec-img-size-val-'+id+'\').textContent=this.value+\'%\'">' +
+            '<span class="range-val" id="sec-img-size-val-'+id+'">100%</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tq-area">' +
+        '<div id="tips-c-'+id+'">' + tH + '</div>' +
+        '<button class="btn-add" onclick="addTip('+id+')" style="margin-top:5px">+ Add Quick Tip</button>' +
+        '<div id="quotes-c-'+id+'" style="margin-top:5px">' + qH + '</div>' +
+        '<button class="btn-add" style="border-color:var(--purple-border);color:var(--purple);margin-top:5px" onclick="addQuote('+id+')" onmouseover="this.style.background=\'var(--purple-light)\'" onmouseout="this.style.background=\'\'">+ Add Pull Quote</button>' +
+      '</div>' +
+    '</div>';
+  document.getElementById('sections-container').appendChild(wrap);
+  if(data.heading)document.getElementById('s'+id+'-heading').value=data.heading;
+  if(data.body)document.getElementById('s'+id+'-body').value=data.body;
+  update();return id;
+}
+
+function tipHTML(sid,idx,val){
+  return '<div class="opt-box tip-box" id="tip-e-'+sid+'-'+idx+'">' +
+    '<div class="obl"><div class="obl-l">💡 Quick Tip #'+(idx+1)+'</div>' +
+    '<button class="sd" onclick="removeTip('+sid+','+idx+')">✕</button></div>' +
+    '<textarea id="s'+sid+'-tip-'+idx+'" placeholder="Add a tip…" oninput="onTipIn('+sid+','+idx+')">' + esc(val) + '</textarea>' +
+  '</div>';
+}
+function quoteHTML(sid,idx,val){
+  return '<div class="opt-box quote-box" id="quote-e-'+sid+'-'+idx+'">' +
+    '<div class="obl"><div class="obl-l">❝ Pull Quote #'+(idx+1)+'</div>' +
+    '<button class="sd" onclick="removeQuote('+sid+','+idx+')">✕</button></div>' +
+    '<textarea id="s'+sid+'-quote-'+idx+'" placeholder="Add a quote…" oninput="onQuoteIn('+sid+','+idx+')">' + esc(val) + '</textarea>' +
+  '</div>';
+}
+function addTip(sid){var m=sectionMeta[sid];var i=m.tips.length;m.tips.push('');var c=document.getElementById('tips-c-'+sid);if(!c)return;var d=document.createElement('div');d.innerHTML=tipHTML(sid,i,'');c.appendChild(d.firstElementChild);refreshTQ(sid);}
+function removeTip(sid,i){var m=sectionMeta[sid];m.tips[i]=null;var k='tip-'+i;m.tqOrder=m.tqOrder.filter(function(x){return x!==k;});var e=document.getElementById('tip-e-'+sid+'-'+i);if(e)e.remove();refreshTQ(sid);update();}
+function onTipIn(sid,i){var el=document.getElementById('s'+sid+'-tip-'+i);var v=el?el.value:'';sectionMeta[sid].tips[i]=v;var k='tip-'+i,o=sectionMeta[sid].tqOrder;if(v.trim()&&o.indexOf(k)===-1)o.push(k);else if(!v.trim()){var x=o.indexOf(k);if(x>-1)o.splice(x,1);}update();}
+function addQuote(sid){var m=sectionMeta[sid];var i=m.quotes.length;m.quotes.push('');var c=document.getElementById('quotes-c-'+sid);if(!c)return;var d=document.createElement('div');d.innerHTML=quoteHTML(sid,i,'');c.appendChild(d.firstElementChild);refreshTQ(sid);}
+function removeQuote(sid,i){var m=sectionMeta[sid];m.quotes[i]=null;var k='quote-'+i;m.tqOrder=m.tqOrder.filter(function(x){return x!==k;});var e=document.getElementById('quote-e-'+sid+'-'+i);if(e)e.remove();refreshTQ(sid);update();}
+function onQuoteIn(sid,i){var el=document.getElementById('s'+sid+'-quote-'+i);var v=el?el.value:'';sectionMeta[sid].quotes[i]=v;var k='quote-'+i,o=sectionMeta[sid].tqOrder;if(v.trim()&&o.indexOf(k)===-1)o.push(k);else if(!v.trim()){var x=o.indexOf(k);if(x>-1)o.splice(x,1);}update();}
+function refreshTQ(sid){
+  var tc=document.getElementById('tips-c-'+sid);
+  if(tc){var ts=tc.querySelectorAll('.tip-box');var n=1;ts.forEach(function(b){var l=b.querySelector('.obl-l');if(l)l.textContent='💡 Quick Tip #'+n++;});}
+  var qc=document.getElementById('quotes-c-'+sid);
+  if(qc){var qs=qc.querySelectorAll('.quote-box');var n=1;qs.forEach(function(b){var l=b.querySelector('.obl-l');if(l)l.textContent='❝ Pull Quote #'+n++;});}
+}
+function delSection(e,id){
+  e.stopPropagation();if(!confirm('Remove section?'))return;
+  var i=sectionOrder.indexOf(id);if(i>-1)sectionOrder.splice(i,1);
+  delete sectionMeta[id];var el=document.getElementById('block-s'+id);if(el)el.remove();
+  renumber();update();
+}
+function renumber(){sectionOrder.forEach(function(id,i){var b=document.getElementById('block-s'+id);if(!b)return;var n=b.querySelector('.sn');var l=b.querySelector('.sl');if(n)n.textContent=(i+1);if(l)l.textContent='Section '+(i+1);});}
+function tog(bodyId,chevId){var b=document.getElementById(bodyId);var c=document.getElementById(chevId);if(!b)return;var o=b.classList.toggle('open');if(c)c.classList.toggle('open',o);}
+function toggleImgPos(sid){
+  if(sid==='hero')heroImgPos=heroImgPos==='before'?'after':'before';
+  else if(sid==='closing')closingImgPos=closingImgPos==='before'?'after':'before';
+  else{var m=sectionMeta[sid];if(m)m.imgPos=m.imgPos==='before'?'after':'before';}
+  update();
+}
+
+// ── TQ DRAG ───────────────────────────────────────────────
+function tqDS(e,sid,key){dragState={sid:sid,key:key};e.dataTransfer.effectAllowed='move';e.currentTarget.classList.add('tq-dragging');setTimeout(function(){var s=dragState?dragState.sid:null;if(!s)return;document.querySelectorAll('.tq-dz[data-sid="'+s+'"]').forEach(function(z){z.classList.add('dzv');});},0);}
+function tqDE(e){e.currentTarget.classList.remove('tq-dragging');document.querySelectorAll('.tq-dz').forEach(function(z){z.classList.remove('dzv','dzh');});dragState=null;}
+function tqDO(e,sid){if(!dragState||String(dragState.sid)!==String(sid))return;e.preventDefault();e.currentTarget.classList.add('dzh');}
+function tqDL(e){e.currentTarget.classList.remove('dzh');}
+function tqDrop(e,sid,ib){
+  e.preventDefault();e.currentTarget.classList.remove('dzh','dzv');
+  if(!dragState||String(dragState.sid)!==String(sid))return;
+  var key=dragState.key,m=sectionMeta[sid];if(!m){dragState=null;return;}
+  var o=m.tqOrder,fi=o.indexOf(key);if(fi===-1){dragState=null;return;}
+  o.splice(fi,1);
+  if(ib===null||ib==='null'||ib==='')o.push(key);
+  else{var ti=o.indexOf(ib);if(ti===-1)o.push(key);else o.splice(ti,0,key);}
+  dragState=null;update();
+}
+
+// ── FEATURED / LATEST ─────────────────────────────────────
+function addFeat(data){
+  featCount++;var id=featCount;featOrder.push(id);data=data||{};
+  var c=document.getElementById('feat-container');
+  var w=document.createElement('div');w.className='fp-entry';w.id='fpe-'+id;
+  w.innerHTML='<div class="fp-head">Featured #'+featOrder.length+'<button class="sd" onclick="removeFeat('+id+')">✕</button></div>'+
+    '<div class="fp-field"><label>Title</label><input type="text" id="ft-'+id+'-title" placeholder="Blog post title…" oninput="update()" value="'+esc(data.title||'')+'"></div>'+
+    '<div class="fp-field"><label>Date</label><input type="text" id="ft-'+id+'-date" placeholder="e.g. Apr 2026" oninput="update()" value="'+esc(data.date||'')+'"></div>'+
+    '<div class="fp-field"><label>URL <span style="font-weight:400;color:#bbb;text-transform:none;font-size:9px">— click opens this link</span></label><input type="url" id="ft-'+id+'-url" placeholder="https://…" oninput="update()" value="'+esc(data.url||'')+'"></div>';
+  c.appendChild(w);update();
+}
+function removeFeat(id){
+  var i=featOrder.indexOf(id);if(i>-1)featOrder.splice(i,1);
+  var el=document.getElementById('fpe-'+id);if(el)el.remove();update();
+}
+function addLatest(data){
+  latestCount++;var id=latestCount;latestOrder.push(id);data=data||{};
+  var c=document.getElementById('latest-container');
+  var w=document.createElement('div');w.className='fp-entry';w.id='lpe-'+id;
+  w.innerHTML='<div class="fp-head">Latest #'+latestOrder.length+'<button class="sd" onclick="removeLatest('+id+')">✕</button></div>'+
+    '<div class="fp-field"><label>Title</label><input type="text" id="lt-'+id+'-title" placeholder="Blog post title…" oninput="update()" value="'+esc(data.title||'')+'"></div>'+
+    '<div class="fp-field"><label>Date</label><input type="text" id="lt-'+id+'-date" placeholder="e.g. Apr 2026" oninput="update()" value="'+esc(data.date||'')+'"></div>'+
+    '<div class="fp-field"><label>URL <span style="font-weight:400;color:#bbb;text-transform:none;font-size:9px">— click opens this link</span></label><input type="url" id="lt-'+id+'-url" placeholder="https://…" oninput="update()" value="'+esc(data.url||'')+'"></div>';
+  c.appendChild(w);update();
+}
+function removeLatest(id){
+  var i=latestOrder.indexOf(id);if(i>-1)latestOrder.splice(i,1);
+  var el=document.getElementById('lpe-'+id);if(el)el.remove();update();
+}
+
+// More from blog form (static 3 cards)
+function buildMoreCards(){
+  var c=document.getElementById('more-cards-container');
+  if(c&&c.children.length>0)return;
+  for(var i=1;i<=3;i++){
+    var div=document.createElement('div');
+    div.className='fp-entry';
+    div.innerHTML='<div class="fp-head">Card '+i+'</div>'+
+      '<div class="fp-field"><label>Tag</label><input type="text" id="mc-'+i+'-tag" placeholder="e.g. Fulfillment Tips" oninput="update()" value="'+(i===1?'Fulfillment Tips':i===2?'Industry Insights':'Ceries Updates')+'"></div>'+
+      '<div class="fp-field"><label>Title</label><input type="text" id="mc-'+i+'-title" placeholder="Blog post title…" oninput="update()"></div>'+
+      '<div class="fp-field"><label>Excerpt</label><input type="text" id="mc-'+i+'-excerpt" placeholder="Short excerpt…" oninput="update()"></div>'+
+      '<div class="fp-field"><label>URL</label><input type="url" id="mc-'+i+'-url" placeholder="https://…" oninput="update()"></div>';
+    c.appendChild(div);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════════════
+function g(id){var el=document.getElementById(id);return el?el.value:'';}
+function gn(id,def){var v=parseFloat(g(id));return isNaN(v)?def:v;}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function escR(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function nl2br(s){return escR(s).replace(/\n\n/g,"</p><p>").replace(/\n/g,'<br>');}
+function wrapP(s){if(!s)return'';return'<p>'+nl2br(s)+'</p>';}
+function renderTitle(){
+  var t=g('postTitle'),em=g('titleEmphasis').trim();
+  if(!t)return'<span class="pc-empty">Your Blog Post Title Goes Here — <em class="em">Make It Bold</em></span>';
+  if(em&&t.includes(em)){var i=t.lastIndexOf(em);return escR(t.slice(0,i))+'<em class="em">'+escR(em)+'</em>'+escR(t.slice(i+em.length));}
+  return escR(t);
+}
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},3000);}
+function scrollTo2(id){var el=document.getElementById(id);var c=document.getElementById('preview-center');if(!el||!c)return;c.scrollBy({top:el.getBoundingClientRect().top-c.getBoundingClientRect().top-20,behavior:'smooth'});}
+
+// ═══════════════════════════════════════════════════════════
+// MAIN UPDATE
+// ═══════════════════════════════════════════════════════════
+function update(){
+  renderHero();renderOpening();renderSections();renderClosing();
+  renderAuthor();renderReadMore();renderCTA();
+  renderAside();renderShare();renderMoreFromBlog();renderTOC();
+}
+
+// ── Hero ─────────────────────────────────────────────────
+function renderHero(){
+  var src=imgSrc('hero-img');
+  var author=escR(g('authorName'))||'The Ceries Team';
+  var date=escR(g('publishDate'))||'April 2026';
+  var he=document.getElementById('pc-hero');
+  var outer=document.getElementById('hero-img-outer');
+
+  var metaHTML='<p class="hero-meta">Published on '+date+' &nbsp;·&nbsp; Written by '+author+'</p>';
+  var titleHTML='<h1 class="pc-h1" id="pc-title">'+renderTitle()+'</h1>';
+
+  if(src){
+    var sz=gn('hero-img-size',100);
+    var imgHTML='<div class="pc-hero-img-box" style="margin:0 auto;width:'+sz+'%;"><img src="'+src+'" class="pc-hero-img" style="width:100%;" alt=""><button class="img-pos-btn" onclick="toggleImgPos(\'hero\')">'+
+      (heroImgPos==='after'?'▲ Move above title':'▼ Move below title')+'</button><div class="img-resize-badge">'+sz+'%</div></div>';
+    if(heroImgPos==='before'){
+      he.innerHTML=metaHTML+titleHTML;
+      outer.innerHTML=imgHTML;outer.style.display='';
+    } else {
+      he.innerHTML=metaHTML+titleHTML;
+      outer.innerHTML=imgHTML;outer.style.display='';
+    }
+  } else {
+    he.innerHTML=metaHTML+titleHTML;
+    outer.innerHTML='<div class="pc-hero-img-placeholder"><span>[FEATURED IMAGE]</span><span class="ph-hint">Upload in Hero form →</span></div>';
+    outer.style.display='';
+  }
+}
+
+// ── Opening ───────────────────────────────────────────────
+function renderOpening(){
+  var op=g('opening');
+  document.getElementById('pc-opening').innerHTML=op?wrapP(op):'<span class="pc-empty">Hook the reader here…</span>';
+}
+
+// ── Sections ──────────────────────────────────────────────
+function renderSections(){
+  var html='';
+  sectionOrder.forEach(function(id){html+=renderSecHTML(id);});
+  document.getElementById('pc-sections').innerHTML=html;
+}
+function renderSecHTML(id){
+  var h=g('s'+id+'-heading'),b=g('s'+id+'-body'),src=imgSrc('sec-img-'+id);
+  var m=sectionMeta[id];if(!m)return'';
+  var hasTips=m.tips.some(function(t){return t&&t.trim();});
+  var hasQ=m.quotes.some(function(q){return q&&q.trim();});
+  if(!h&&!b&&!src&&!hasTips&&!hasQ)return'';
+  var html='<div class="pc-section" id="pc-sec-'+id+'">';
+  if(h)html+='<div class="section-subhead"><div class="diamond"></div>'+escR(h)+'</div>';
+  if(src&&m.imgPos==='before')html+=renderSecImg(id,src);
+  if(b)html+='<div class="pc-block">'+wrapP(b)+'</div>';
+  if(src&&m.imgPos!=='before')html+=renderSecImg(id,src);
+  html+=renderTQ(id,m);
+  html+='</div><hr class="pc-divider">';
+  return html;
+}
+function renderSecImg(id,src){
+  var m=sectionMeta[id];
+  var sz=gn('sec-img-size-'+id,100);
+  var lbl=m.imgPos==='before'?'▼ Move after body':'▲ Move before body';
+  return '<div class="pc-section-img-box" style="text-align:center"><div style="display:inline-block;width:'+sz+'%;position:relative;" onmouseenter="this.querySelector(\'.img-pos-btn\').style.opacity=1;this.querySelector(\'.img-resize-badge\').style.opacity=1" onmouseleave="this.querySelector(\'.img-pos-btn\').style.opacity=0;this.querySelector(\'.img-resize-badge\').style.opacity=0">'+
+    '<img src="'+src+'" class="pc-section-img" style="width:100%;" alt="">'+
+    '<button class="img-pos-btn" onclick="toggleImgPos('+id+')" style="opacity:0">'+lbl+'</button>'+
+    '<div class="img-resize-badge" style="opacity:0">'+sz+'%</div>'+
+  '</div></div>';
+}
+function renderTQ(id,m){
+  var vis=m.tqOrder.filter(function(k){
+    if(k.startsWith('tip-')){var i=parseInt(k.split('-')[1]);return m.tips[i]!=null&&m.tips[i].trim().length>0;}
+    if(k.startsWith('quote-')){var i=parseInt(k.split('-')[1]);return m.quotes[i]!=null&&m.quotes[i].trim().length>0;}
+    return false;
+  });
+  if(!vis.length)return'';
+  var html='<div class="tq-container">';
+  vis.forEach(function(key){
+    html+='<div class="tq-dz" data-sid="'+id+'" ondragover="tqDO(event,'+id+')" ondragleave="tqDL(event)" ondrop="tqDrop(event,'+id+',\''+escR(key)+'\')"></div>';
+    var inner='';
+    if(key.startsWith('tip-')){var ti=parseInt(key.split('-')[1]);inner='<div class="pc-tip"><div class="tip-label">Quick Tip</div><p>'+nl2br(m.tips[ti])+'</p></div>';}
+    else if(key.startsWith('quote-')){var qi=parseInt(key.split('-')[1]);inner='<div class="pc-quote">'+nl2br(m.quotes[qi])+'</div>';}
+    html+='<div class="tq-item" draggable="true" data-key="'+escR(key)+'" data-sid="'+id+'" ondragstart="tqDS(event,'+id+',\''+escR(key)+'\')" ondragend="tqDE(event)"><div class="tq-handle" title="Drag to reorder">⠿</div>'+inner+'</div>';
+  });
+  html+='<div class="tq-dz" data-sid="'+id+'" ondragover="tqDO(event,'+id+')" ondragleave="tqDL(event)" ondrop="tqDrop(event,'+id+',null)"></div></div>';
+  return html;
+}
+
+// ── Closing ───────────────────────────────────────────────
+function renderClosing(){
+  var cl=g('closing'),sub=g('closingSubheading'),src=imgSrc('closing-img');
+  var cw=document.getElementById('pc-closing-wrap');
+  if(!cl&&!src&&!sub){cw.innerHTML='';return;}
+  var html='';
+  var h=sub||'Wrapping Up';
+  html+='<div class="section-subhead"><div class="diamond"></div>'+escR(h)+'</div>';
+  if(src&&closingImgPos==='before')html+=renderClosingImg(src);
+  if(cl)html+='<div class="pc-block">'+wrapP(cl)+'</div>';
+  if(src&&closingImgPos!=='before')html+=renderClosingImg(src);
+  cw.innerHTML='<div id="pc-closing-section">'+html+'</div>';
+}
+function renderClosingImg(src){
+  var sz=gn('closing-img-size',100);
+  var lbl=closingImgPos==='before'?'▼ Move after text':'▲ Move before text';
+  return '<div class="pc-section-img-box" style="text-align:center;margin:12px 0"><div style="display:inline-block;width:'+sz+'%;position:relative;" onmouseenter="this.querySelector(\'.img-pos-btn\').style.opacity=1" onmouseleave="this.querySelector(\'.img-pos-btn\').style.opacity=0">'+
+    '<img src="'+src+'" class="pc-section-img" style="width:100%;border-radius:12px;" alt="">'+
+    '<button class="img-pos-btn" onclick="toggleImgPos(\'closing\')" style="opacity:0">'+lbl+'</button>'+
+  '</div></div>';
+}
+
+// ── Author ────────────────────────────────────────────────
+function renderAuthor(){
+  var author=g('authorName')||'The Ceries Team';
+  var date=g('publishDate')||'';
+  var words=author.trim().split(/\s+/);
+  var init=words.length===1?words[0].slice(0,2).toUpperCase():(words[0][0]+words[words.length-1][0]).toUpperCase();
+  document.getElementById('pc-divider').style.display='';
+  document.getElementById('pc-author-row').innerHTML=
+    '<div class="author-hex">'+escR(init)+'</div>'+
+    '<div class="author-info"><p>by '+escR(author)+'</p>'+
+    (date?'<span>'+escR(date)+'</span>':'')+'</div>';
+}
+
+// ── Read More ─────────────────────────────────────────────
+function renderReadMore(){
+  var items=[];
+  ['link1','link2','link3','link4','link5'].forEach(function(l){
+    var title=g(l),url=g(l+'url');
+    if(title)items.push({title:title,url:url});
+  });
+  var el=document.getElementById('pc-readmore');
+  if(!items.length){el.innerHTML='';return;}
+  var html='<div class="rm-box"><div class="rm-title">Read More</div><ul class="rm-list">';
+  items.forEach(function(it){
+    html+='<li><a href="'+esc(it.url||'#')+'" target="_blank">'+escR(it.title)+'</a></li>';
+  });
+  el.innerHTML=html+'</ul></div>';
+}
+
+// ── CTA ───────────────────────────────────────────────────
+function renderCTA(){
+  var eye=g('ctaEyebrow'),hl=g('ctaHeadline'),body=g('ctaBody');
+  var b1t=g('ctaBtn1Text')||'Get Started',b1u=g('ctaBtn1URL')||'#';
+  var b2t=g('ctaBtn2Text')||'Request Demo',b2u=g('ctaBtn2URL')||'#';
+  var el=document.getElementById('pc-cta-card');
+  if(!eye&&!hl&&!body){el.style.display='none';return;}
+  el.style.display='';
+  el.innerHTML='<div class="cta-card">'+
+    (eye?'<div class="cta-eyebrow">'+escR(eye)+'</div>':'')+
+    (hl?'<div class="cta-headline">'+escR(hl)+'</div>':'')+
+    (body?'<div class="cta-body">'+escR(body)+'</div>':'')+
+    '<div class="cta-btns"><a href="'+esc(b1u)+'" class="cta-btn1" target="_blank">'+escR(b1t)+'</a><a href="'+esc(b2u)+'" class="cta-btn2" target="_blank">'+escR(b2t)+'</a></div>'+
+  '</div>';
+}
+
+// ── Aside (Featured + Latest) ─────────────────────────────
+function renderAside(){
+  // Featured
+  var fH='';
+  featOrder.forEach(function(id){
+    var t=g('ft-'+id+'-title'),d=g('ft-'+id+'-date'),u=g('ft-'+id+'-url');
+    if(!t)return;
+    fH+='<a class="sc-card" href="'+esc(u||'#')+'" target="_blank">'+
+      '<div class="sc-thumb">IMG</div>'+
+      '<div><div class="sc-date">'+escR(d)+'</div><div class="sc-title">'+escR(t)+'</div></div>'+
+    '</a>';
+  });
+  document.getElementById('aside-featured').innerHTML=fH||'<span style="font-size:11px;color:#bbb;font-style:italic">Add posts in Featured form →</span>';
+  // Latest
+  var lH='';
+  latestOrder.forEach(function(id){
+    var t=g('lt-'+id+'-title'),d=g('lt-'+id+'-date'),u=g('lt-'+id+'-url');
+    if(!t)return;
+    lH+='<a class="sc-card" href="'+esc(u||'#')+'" target="_blank">'+
+      '<div class="sc-thumb">IMG</div>'+
+      '<div><div class="sc-date">'+escR(d)+'</div><div class="sc-title">'+escR(t)+'</div></div>'+
+    '</a>';
+  });
+  document.getElementById('aside-latest').innerHTML=lH||'<span style="font-size:11px;color:#bbb;font-style:italic">Add posts in Latest form →</span>';
+}
+
+// ── Share ─────────────────────────────────────────────────
+function renderShare(){
+  var fb=g('shareFB'),li=g('shareLI'),tw=g('shareTW'),ig=g('shareIG');
+  var html='';
+  var icons={fb:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>',li:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>',tw:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',ig:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>'};
+  var btns=[{icon:'fb',lbl:'Share on Facebook',url:fb},{icon:'li',lbl:'Share on LinkedIn',url:li},{icon:'tw',lbl:'Share on X',url:tw},{icon:'ig',lbl:'Share on Instagram',url:ig}];
+  btns.forEach(function(b){html+='<a class="share-btn" href="'+esc(b.url||'#')+'" target="_blank">'+icons[b.icon]+b.lbl+'</a>';});
+  document.getElementById('aside-share').innerHTML=html;
+}
+
+// ── More from Blog ────────────────────────────────────────
+function renderMoreFromBlog(){
+  var vAll=g('viewAllURL')||'#';
+  var html='<div class="more-head"><h3>More from the blog</h3><a href="'+esc(vAll)+'" target="_blank">View all posts &nbsp;→</a></div><div class="blog-grid">';
+  for(var i=1;i<=3;i++){
+    var tag=g('mc-'+i+'-tag')||'';
+    var tit=g('mc-'+i+'-title')||'';
+    var exc=g('mc-'+i+'-excerpt')||'';
+    var url=g('mc-'+i+'-url')||'#';
+    html+='<a class="blog-card" href="'+esc(url)+'" target="_blank">'+
+      '<div class="bc-img"></div>'+
+      '<div class="bc-body">'+
+        (tag?'<div class="bc-tag">'+escR(tag)+'</div>':'')+
+        '<div class="bc-title">'+(tit?escR(tit):'<span style="color:#ccc">Blog Title</span>')+'</div>'+
+        '<div class="bc-excerpt">'+(exc?escR(exc):'<span style="color:#ddd">Short excerpt here</span>')+'</div>'+
+      '</div></a>';
+  }
+  html+='</div>';
+  document.getElementById('pc-more-wrap').innerHTML=html;
+}
+
+// ── TOC ───────────────────────────────────────────────────
+function renderTOC(){
+  var items=[{label:'Hero',anchor:'pc-hero',fixed:true},{label:'Intro',anchor:'pc-opening',fixed:true}];
+  sectionOrder.forEach(function(id,i){var h=g('s'+id+'-heading');items.push({label:h||'Section '+(i+1),anchor:'pc-sec-'+id,fixed:false});});
+  var hasCl=g('closing')||imgSrc('closing-img')||g('closingSubheading');
+  if(hasCl)items.push({label:g('closingSubheading')||'Wrapping Up',anchor:'pc-closing-section',fixed:true});
+  if(g('ctaHeadline'))items.push({label:'CTA',anchor:'pc-cta-card',fixed:true});
+  var html='';
+  items.forEach(function(it,i){
+    if(i===2&&items.length>3)html+='<div class="toc-divider"></div>';
+    html+='<button class="toc-item'+(it.fixed?' toc-fixed':'')+'" onclick="scrollTo2(\''+it.anchor+'\')" title="'+escR(it.label)+'">'+escR(it.label)+'</button>';
+  });
+  document.getElementById('toc-list').innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════════════════
+// AUTOFILL
+// ═══════════════════════════════════════════════════════════
+function autofill(){
+  sectionOrder.slice().forEach(function(id){var el=document.getElementById('block-s'+id);if(el)el.remove();});
+  sectionOrder=[];sectionCount=0;sectionMeta={};
+  featOrder.slice().forEach(function(id){var el=document.getElementById('fpe-'+id);if(el)el.remove();});
+  featOrder=[];featCount=0;
+  latestOrder.slice().forEach(function(id){var el=document.getElementById('lpe-'+id);if(el)el.remove();});
+  latestOrder=[];latestCount=0;
+  document.getElementById('feat-container').innerHTML='';
+  document.getElementById('latest-container').innerHTML='';
+  var fixed=['postTitle','titleEmphasis','authorName','publishDate','opening','closing','closingSubheading',
+    'ctaEyebrow','ctaHeadline','ctaBody','ctaBtn1Text','ctaBtn1URL','ctaBtn2Text','ctaBtn2URL','viewAllURL',
+    'link1','link1url','link2','link2url','link3','link3url','link4','link4url','link5','link5url',
+    'shareFB','shareLI','shareTW','shareIG'];
+  fixed.forEach(function(k){var el=document.getElementById(k);if(el&&BLOG1[k]!==undefined)el.value=BLOG1[k];});
+  BLOG1.sections.forEach(function(s){addSection(s);});
+  // Featured
+  [{title:'Pick, Pack, Ship: How the Ceries Fulfillment Process Works',date:'Apr 2026',url:'https://ceries.com/blog/pick-pack-ship'},
+   {title:'What Is a 3PL and Why Growing Brands Are Switching',date:'Mar 2026',url:'https://ceries.com/blog/what-is-3pl'},
+   {title:'5 Signs Your Brand Has Outgrown In-House Fulfillment',date:'Feb 2026',url:'https://ceries.com/blog/5-signs'}
+  ].forEach(function(fp){addFeat(fp);});
+  // Latest
+  [{title:'Ceries Is Now Accepting Brands for Q3 2026',date:'May 2026',url:'https://ceries.com/blog/q3-onboarding'},
+   {title:'How to Choose the Right 3PL Partner',date:'Apr 2026',url:'https://ceries.com/blog/choose-3pl'},
+   {title:'Inventory Management 101',date:'Mar 2026',url:'https://ceries.com/blog/inventory-101'}
+  ].forEach(function(lp){addLatest(lp);});
+  // More cards
+  var mdata=[{tag:'Fulfillment Tips',title:'Pick, Pack, Ship: How the Ceries Fulfillment Process Works',excerpt:'A step-by-step walkthrough of how orders move through Ceries.',url:'https://ceries.com/blog/pick-pack-ship'},
+    {tag:'Industry Insights',title:'What Is a 3PL and Why Growing Brands Are Switching',excerpt:'Everything you need to know about third-party logistics.',url:'https://ceries.com/blog/what-is-3pl'},
+    {tag:'Ceries Updates',title:'Ceries Is Now Accepting Brands for Q3 2026 Onboarding',excerpt:'We\'re opening spots for new brands starting Q3.',url:'https://ceries.com/blog/q3-onboarding'}];
+  for(var i=1;i<=3;i++){
+    var d=mdata[i-1];
+    var tf=document.getElementById('mc-'+i+'-tag');var tit=document.getElementById('mc-'+i+'-title');
+    var ex=document.getElementById('mc-'+i+'-excerpt');var ur=document.getElementById('mc-'+i+'-url');
+    if(tf)tf.value=d.tag;if(tit)tit.value=d.title;if(ex)ex.value=d.excerpt;if(ur)ur.value=d.url;
+  }
+  heroImgPos='after';closingImgPos='before';
+  update();showToast('✓ Blog 1 auto-filled — '+BLOG1.sections.length+' sections loaded');
+}
+
+// ═══════════════════════════════════════════════════════════
+// CLEAR ALL
+// ═══════════════════════════════════════════════════════════
+function clearAll(){
+  if(!confirm('Clear all fields?'))return;
+  sectionOrder.slice().forEach(function(id){var el=document.getElementById('block-s'+id);if(el)el.remove();});
+  sectionOrder=[];sectionCount=0;sectionMeta={};
+  featOrder.slice().forEach(function(id){var el=document.getElementById('fpe-'+id);if(el)el.remove();});
+  featOrder=[];featCount=0;
+  latestOrder.slice().forEach(function(id){var el=document.getElementById('lpe-'+id);if(el)el.remove();});
+  latestOrder=[];latestCount=0;
+  document.getElementById('feat-container').innerHTML='';
+  document.getElementById('latest-container').innerHTML='';
+  document.querySelectorAll('input[type="text"],input[type="url"],textarea').forEach(function(el){el.value='';});
+  for(var i=1;i<=3;i++){var tf=document.getElementById('mc-'+i+'-tag');if(tf)tf.value=['Fulfillment Tips','Industry Insights','Ceries Updates'][i-1];}
+  imageStore={};
+  document.querySelectorAll('.uw').forEach(function(w){w.classList.remove('filled');});
+  document.querySelectorAll('.uth').forEach(function(i){i.src='';});
+  heroImgPos='after';closingImgPos='before';
+  update();
+}
+
+// ═══════════════════════════════════════════════════════════
+// DOWNLOAD
+// ═══════════════════════════════════════════════════════════
+function downloadPost(){
+  var heroSrc=imgSrc('hero-img');
+  var heroSz=gn('hero-img-size',100);
+  var author=escR(g('authorName'))||'The Ceries Team';
+  var date=escR(g('publishDate'))||'';
+  var words=(g('authorName')||'CT').trim().split(/\s+/);
+  var init=words.length===1?words[0].slice(0,2).toUpperCase():(words[0][0]+words[words.length-1][0]).toUpperCase();
+
+  // Sections HTML
+  var secHTML='';
+  sectionOrder.forEach(function(id){
+    var h=g('s'+id+'-heading'),b=g('s'+id+'-body');
+    var src=imgSrc('sec-img-'+id),sz=gn('sec-img-size-'+id,100);
+    var m=sectionMeta[id];if(!m)return;
+    var hasTips=m.tips.some(function(t){return t&&t.trim();});
+    var hasQ=m.quotes.some(function(q){return q&&q.trim();});
+    if(!h&&!b&&!src&&!hasTips&&!hasQ)return;
+    secHTML+='<div class="section">';
+    if(h)secHTML+='<div class="subhead"><div class="diamond"></div>'+escR(h)+'</div>';
+    if(src&&m.imgPos==='before')secHTML+='<div class="img-wrap" style="width:'+sz+'%;margin:12px auto"><img src="'+src+'" alt="" style="width:100%;border-radius:12px;display:block"></div>';
+    if(b)secHTML+='<div class="block">'+wrapP(b)+'</div>';
+    if(src&&m.imgPos!=='before')secHTML+='<div class="img-wrap" style="width:'+sz+'%;margin:12px auto"><img src="'+src+'" alt="" style="width:100%;border-radius:12px;display:block"></div>';
+    m.tqOrder.forEach(function(key){
+      if(key.startsWith('tip-')){var ti=parseInt(key.split('-')[1]);var txt=m.tips[ti];if(txt&&txt.trim())secHTML+='<div class="block-tip"><div class="tip-label">Quick Tip</div><p>'+nl2br(txt)+'</p></div>';}
+      else if(key.startsWith('quote-')){var qi=parseInt(key.split('-')[1]);var qtxt=m.quotes[qi];if(qtxt&&qtxt.trim())secHTML+='<div class="block-purple">'+nl2br(qtxt)+'</div>';}
+    });
+    secHTML+='</div><hr class="divider">';
+  });
+
+  // Closing HTML
+  var clHTML='';
+  var cl=g('closing'),sub=g('closingSubheading'),clSrc=imgSrc('closing-img'),clSz=gn('closing-img-size',100);
+  if(cl||sub||clSrc){
+    clHTML='<div class="section"><div class="subhead"><div class="diamond"></div>'+escR(sub||'Wrapping Up')+'</div>';
+    if(clSrc&&closingImgPos==='before')clHTML+='<div class="img-wrap" style="width:'+clSz+'%;margin:12px auto"><img src="'+clSrc+'" alt="" style="width:100%;border-radius:12px;display:block"></div>';
+    if(cl)clHTML+='<div class="block">'+wrapP(cl)+'</div>';
+    if(clSrc&&closingImgPos!=='before')clHTML+='<div class="img-wrap" style="width:'+clSz+'%;margin:12px auto"><img src="'+clSrc+'" alt="" style="width:100%;border-radius:12px;display:block"></div>';
+    clHTML+='</div><hr class="divider">';
+  }
+
+  // Read more HTML
+  var rmItems=[];
+  ['link1','link2','link3','link4','link5'].forEach(function(l){var t=g(l),u=g(l+'url');if(t)rmItems.push({t:t,u:u});});
+  var rmHTML=rmItems.length?'<div class="rm-box"><div class="rm-title">Read More</div><ul class="rm-list">'+rmItems.map(function(it){return'<li><a href="'+esc(it.u||'#')+'">'+escR(it.t)+'</a></li>';}).join('')+'</ul></div>':'';
+
+  // Sidebar Featured
+  var featHTML='';
+  featOrder.forEach(function(id){var t=g('ft-'+id+'-title'),d=g('ft-'+id+'-date'),u=g('ft-'+id+'-url');if(!t)return;featHTML+='<a class="sc-card" href="'+esc(u||'#')+'"><div class="sc-thumb">IMG</div><div><div class="sc-date">'+escR(d)+'</div><div class="sc-title">'+escR(t)+'</div></div></a>';});
+  var latHTML='';
+  latestOrder.forEach(function(id){var t=g('lt-'+id+'-title'),d=g('lt-'+id+'-date'),u=g('lt-'+id+'-url');if(!t)return;latHTML+='<a class="sc-card" href="'+esc(u||'#')+'"><div class="sc-thumb">IMG</div><div><div class="sc-date">'+escR(d)+'</div><div class="sc-title">'+escR(t)+'</div></div></a>';});
+
+  // Share
+  var fbU=g('shareFB')||'#',liU=g('shareLI')||'#',twU=g('shareTW')||'#',igU=g('shareIG')||'#';
+
+  // CTA
+  var eye=g('ctaEyebrow'),hl=g('ctaHeadline'),ctBody=g('ctaBody');
+  var b1t=g('ctaBtn1Text')||'Get Started',b1u=g('ctaBtn1URL')||'#';
+  var b2t=g('ctaBtn2Text')||'Request Demo',b2u=g('ctaBtn2URL')||'#';
+  var vAll=g('viewAllURL')||'#';
+  var ctaHTML=(eye||hl||ctBody)?
+    '<div class="cta-card"><div class="cta-eyebrow">'+escR(eye)+'</div><h2>'+escR(hl)+'</h2><p>'+escR(ctBody)+'</p><div class="cta-btns"><a href="'+esc(b1u)+'" class="btn-orange">'+escR(b1t)+'</a><a href="'+esc(b2u)+'" class="btn-dark">'+escR(b2t)+'</a></div></div>':'';
+
+  // More from blog
+  var moreHTML='<div class="more-head"><h3>More from the blog</h3><a href="'+esc(vAll)+'">View all posts &nbsp;→</a></div><div class="blog-grid">';
+  for(var i=1;i<=3;i++){var tag=g('mc-'+i+'-tag'),tit=g('mc-'+i+'-title'),exc=g('mc-'+i+'-excerpt'),url=g('mc-'+i+'-url')||'#';moreHTML+='<a class="blog-card" href="'+esc(url)+'"><div class="bc-img"></div><div class="bc-body"><div class="bc-tag">'+escR(tag)+'</div><div class="bc-title">'+escR(tit)+'</div><div class="bc-excerpt">'+escR(exc)+'</div></div></a>';}
+  moreHTML+='</div>';
+
+  var out='<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>'+escR(g('postTitle'))+'</title>\n'+
+    '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">\n'+
+    '<style>\n'+
+    '*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}\n'+
+    ':root{--orange:#E8622A;--purple:#7B5CF0;--ink:#111;--muted:#777;--bg:#F7F5F2;--card:#F2F0EC;--card2:#ECEAE6;--border:rgba(0,0,0,.09);}\n'+
+    'body{font-family:\'Inter\',sans-serif;background:#fff;color:var(--ink);font-size:15px;line-height:1.7;}\n'+
+    'nav{display:flex;align-items:center;justify-content:space-between;padding:16px 44px;border-bottom:1px solid var(--border);}\n'+
+    '.nav-links{display:flex;gap:24px;list-style:none;}\n'+
+    '.nav-links a{color:#666;text-decoration:none;font-size:13.5px;}\n'+
+    '.btn-demo{border:1.5px solid rgba(0,0,0,.2);background:transparent;color:var(--ink);padding:8px 20px;border-radius:99px;font-size:12.5px;cursor:pointer;font-family:inherit;}\n'+
+    '.hero{padding:52px 44px 36px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 80% -20%,rgba(232,98,42,.12) 0%,transparent 60%);}\n'+
+    '.hero-meta{font-size:12.5px;color:var(--muted);margin-bottom:18px;}\n'+
+    'h1{font-size:clamp(30px,4.5vw,56px);font-weight:900;line-height:1.1;letter-spacing:-.03em;margin-bottom:0;}\n'+
+    'h1 em{font-style:normal;color:var(--orange);}\n'+
+    '.feat-img-box{padding:0 44px;margin-bottom:0;}\n'+
+    '.feat-img-box img{width:100%;border-radius:16px;display:block;}\n'+
+    '.body-wrap{display:grid;grid-template-columns:1fr 300px;gap:0;align-items:start;max-width:100%;}\n'+
+    '.blog-main{padding:40px 44px 32px;min-width:0;}\n'+
+    '.blog-aside{padding:36px 20px;border-left:1px solid var(--border);position:sticky;top:0;background:#fff;}\n'+
+    '.intro-p{font-size:15px;line-height:1.85;text-align:justify;margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--border);}\n'+
+    '.subhead{display:flex;align-items:center;gap:11px;font-size:17px;font-weight:800;margin-bottom:13px;letter-spacing:-.01em;}\n'+
+    '.diamond{width:17px;height:17px;background:var(--orange);border-radius:3px;transform:rotate(45deg);flex-shrink:0;}\n'+
+    '.block{background:var(--card);border-radius:14px;padding:20px 24px;margin-bottom:11px;font-size:14px;line-height:1.85;text-align:justify;}\n'+
+    '.block p{margin-bottom:11px;}.block p:last-child{margin-bottom:0;}\n'+
+    '.block-tip{background:#FDF1EB;border-radius:14px;padding:20px 24px;margin-bottom:11px;}\n'+
+    '.tip-label{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-bottom:7px;}\n'+
+    '.block-tip p{font-size:14px;line-height:1.8;color:#5a2c0f;}\n'+
+    '.block-purple{background:var(--card);border-radius:14px;border:2px solid var(--purple);padding:20px 24px;margin-bottom:11px;font-size:14px;line-height:1.85;text-align:justify;}\n'+
+    '.divider{border:none;border-top:1px solid var(--border);margin:24px 0;}\n'+
+    '.author-row{display:flex;align-items:center;gap:14px;margin:20px 0;}\n'+
+    '.author-hex{width:50px;height:50px;background:#7A2E10;clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--orange);flex-shrink:0;}\n'+
+    '.author-info p{font-size:14px;font-weight:600;}.author-info span{font-size:12px;color:var(--muted);}\n'+
+    '.rm-box{background:var(--card);border-radius:14px;padding:22px;margin-bottom:24px;}\n'+
+    '.rm-title{font-size:19px;font-weight:800;margin-bottom:14px;padding-bottom:4px;display:inline-block;border-bottom:2px solid var(--purple);}\n'+
+    '.rm-list{list-style:disc;padding-left:18px;display:flex;flex-direction:column;gap:8px;}\n'+
+    '.rm-list a{color:var(--ink);text-decoration:underline;font-size:13.5px;text-underline-offset:3px;}\n'+
+    '.aside-label{font-size:17px;font-weight:800;color:var(--orange);margin-bottom:12px;}\n'+
+    '.aside-section{margin-bottom:22px;}\n'+
+    '.sc-card{display:flex;gap:11px;align-items:flex-start;margin-bottom:11px;text-decoration:none;color:inherit;}\n'+
+    '.sc-thumb{width:70px;height:58px;flex-shrink:0;background:var(--card2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:8px;color:#bbb;text-transform:uppercase;}\n'+
+    '.sc-date{font-size:10.5px;color:var(--muted);margin-bottom:2px;}\n'+
+    '.sc-title{font-size:12px;font-weight:700;line-height:1.35;}\n'+
+    '.share-box{background:var(--card);border-radius:14px;padding:18px;}\n'+
+    '.share-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid var(--border);}\n'+
+    '.share-btn{display:flex;align-items:center;gap:10px;width:100%;padding:9px 13px;background:#fff;border:1.5px solid var(--border);border-radius:8px;color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;margin-bottom:6px;text-decoration:none;}\n'+
+    '.cta-section{padding:0 44px 44px;}\n'+
+    '.cta-card{background:#111;border-radius:20px;padding:44px;position:relative;overflow:hidden;margin-bottom:40px;color:#fff;background-image:radial-gradient(ellipse at 70% 0%,rgba(232,98,42,.4),transparent 60%);}\n'+
+    '.cta-eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-bottom:9px;}\n'+
+    '.cta-card h2{font-size:clamp(20px,3vw,32px);font-weight:900;letter-spacing:-.02em;margin-bottom:9px;}\n'+
+    '.cta-card p{font-size:13.5px;color:rgba(255,255,255,.6);line-height:1.8;margin-bottom:22px;max-width:480px;}\n'+
+    '.cta-btns{display:flex;gap:10px;}\n'+
+    '.btn-orange{background:var(--orange);color:#fff;border:none;padding:12px 26px;border-radius:99px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;display:inline-block;}\n'+
+    '.btn-dark{background:rgba(255,255,255,.08);color:#fff;border:none;padding:12px 26px;border-radius:99px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;display:inline-block;}\n'+
+    '.more-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px;}\n'+
+    '.more-head h3{font-size:17px;font-weight:800;}.more-head a{font-size:13.5px;color:var(--orange);font-weight:700;text-decoration:none;}\n'+
+    '.blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;}\n'+
+    '.blog-card{background:var(--card);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;display:block;}\n'+
+    '.bc-img{height:140px;background:var(--card2);}\n'+
+    '.bc-body{padding:13px 15px 16px;}\n'+
+    '.bc-tag{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);margin-bottom:4px;}\n'+
+    '.bc-title{font-size:13px;font-weight:800;line-height:1.35;margin-bottom:3px;}\n'+
+    '.bc-excerpt{font-size:11.5px;color:var(--muted);}\n'+
+    '.newsletter{padding:60px 44px;text-align:center;border-top:1px solid var(--border);}\n'+
+    '.newsletter h2{font-size:clamp(22px,3vw,34px);font-weight:900;letter-spacing:-.02em;margin-bottom:7px;}\n'+
+    '.newsletter p{font-size:13.5px;color:var(--muted);margin-bottom:26px;}\n'+
+    '.email-row{display:flex;align-items:center;max-width:580px;margin:0 auto;background:var(--card);border-radius:99px;padding:5px 5px 5px 20px;border:1.5px solid var(--border);}\n'+
+    '.email-input{flex:1;background:transparent;border:none;outline:none;color:var(--ink);font-size:13.5px;font-family:inherit;}\n'+
+    '.btn-subscribe{background:var(--orange);color:#fff;border:none;padding:10px 24px;border-radius:99px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;}\n'+
+    '</style>\n</head>\n<body>\n'+
+    '<nav>'+
+      '<svg width="28" height="28" viewBox="0 0 80 80" fill="none"><rect x="16" y="16" width="19" height="19" rx="5" fill="#E8622A" transform="rotate(45 25.5 25.5)"/><rect x="45" y="16" width="19" height="19" rx="5" fill="#E8622A" transform="rotate(45 54.5 25.5)"/><rect x="16" y="45" width="19" height="19" rx="5" fill="#E8622A" transform="rotate(45 25.5 54.5)"/><rect x="45" y="45" width="19" height="19" rx="5" fill="#c45a30" transform="rotate(45 54.5 54.5)"/></svg>'+
+      '<ul class="nav-links"><li><a href="#">Fulfillment</a></li><li><a href="#">Inventory</a></li><li><a href="#">Warehouse Management</a></li><li><a href="#">Logistics</a></li></ul>'+
+      '<button class="btn-demo">Request Demo</button>'+
+    '</nav>\n'+
+    '<div class="hero"><p class="hero-meta">Published on '+date+' &nbsp;·&nbsp; Written by '+author+'</p><h1>'+renderTitle()+'</h1></div>\n'+
+    (heroSrc?'<div class="feat-img-box" style="margin-bottom:0"><div style="width:'+heroSz+'%;margin:0 auto"><img src="'+heroSrc+'" alt="" style="width:100%;border-radius:16px;display:block"></div></div>\n':'<div class="feat-img-box"><div style="height:220px;background:var(--card2);border-radius:16px;display:flex;align-items:center;justify-content:center;color:#bbb;font-size:12px;letter-spacing:.08em;text-transform:uppercase;">[Featured Image]</div></div>\n')+
+    '<div class="body-wrap">'+
+      '<main class="blog-main">'+
+        '<div class="intro-p">'+wrapP(g('opening'))+'</div>'+
+        secHTML+clHTML+
+        '<hr class="divider">'+
+        '<div class="author-row"><div class="author-hex">'+escR(init)+'</div><div class="author-info"><p>by '+author+'</p>'+(date?'<span>'+escR(date)+'</span>':'')+'</div></div>'+
+        rmHTML+
+      '</main>'+
+      '<aside class="blog-aside">'+
+        '<div class="aside-section"><div class="aside-label">Featured</div>'+(featHTML||'<span style="font-size:11px;color:#ccc">No posts added</span>')+'</div>'+
+        '<div class="aside-section"><div class="aside-label">Latest</div>'+(latHTML||'<span style="font-size:11px;color:#ccc">No posts added</span>')+'</div>'+
+        '<div class="share-box"><div class="share-title">Share This Post</div>'+
+          '<a class="share-btn" href="'+esc(fbU)+'" target="_blank"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>Share on Facebook</a>'+
+          '<a class="share-btn" href="'+esc(liU)+'" target="_blank"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>Share on LinkedIn</a>'+
+          '<a class="share-btn" href="'+esc(twU)+'" target="_blank"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Share on X</a>'+
+          '<a class="share-btn" href="'+esc(igU)+'" target="_blank"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Share on Instagram</a>'+
+        '</div>'+
+      '</aside>'+
+    '</div>\n'+
+    '<div class="cta-section">'+ctaHTML+moreHTML+'</div>\n'+
+    '<div class="newsletter"><h2>Keep up with the latest from Ceries</h2><p>Get email rounding up our latest articles with tips to improve your logistics.</p><div class="email-row"><input class="email-input" type="email" placeholder="Enter your email address"><button class="btn-subscribe">Subscribe</button></div></div>\n'+
+    '</body>\n</html>';
+
+  var blob=new Blob([out],{type:'text/html'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=(g('postTitle')||'blog-post').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.html';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  showToast('⬇ Blog post downloaded!');
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+(function init(){
+  buildMoreCards();
+  for(var i=0;i<6;i++)addSection();
+  update();
+})();
+</script>
+</body>
+</html>
